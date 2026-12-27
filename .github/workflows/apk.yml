@@ -1,0 +1,20 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o KASKROT_DZ_Project.zip
+          mkdir -p ~/.config ~/.local/share/godot/export_templates
+          cp -r /root/.config/godot ~/.config/
+          cp -r /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          godot --headless --import
+          godot --headless --export-debug "Android" KASKROT_DZ.apk
+          test -s KASKROT_DZ.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KASKROT_DZ
+          path: KASKROT_DZ.apk
